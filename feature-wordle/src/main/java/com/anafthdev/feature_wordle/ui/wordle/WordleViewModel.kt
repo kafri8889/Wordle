@@ -1,20 +1,21 @@
-package com.anafthdev.feature_wordle.ui
+package com.anafthdev.feature_wordle.ui.wordle
 
 import android.content.Context
-import android.opengl.ETC1.isValid
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.anafthdev.wordle.core.base.BaseViewModel
 import com.anafthdev.wordle.core.common.Haptics.playRowWaveform
+import com.anafthdev.wordle.core.data.Destination
 import com.anafthdev.wordle.core.wordle.WordleBoardState
 import com.anafthdev.wordle.core.wordle.WordleCellStatus
 import com.anafthdev.wordle.core.wordle.WordleDifficulty
 import com.anafthdev.wordle.core.wordle.WordleGame
 import com.anafthdev.wordle.core.wordle.WordleGameStatus
+import com.anafthdev.wordle.core.wordle.WordleKeyboardState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -28,6 +29,7 @@ class WordleViewModel @Inject constructor(
     private val wordleGame = WordleGame()
 
     val boardState = WordleBoardState()
+    val keyboardState = WordleKeyboardState()
 
     init {
         boardState.initialize(6,5)
@@ -63,27 +65,20 @@ class WordleViewModel @Inject constructor(
     }
 
     fun submit(context: Context) {
-        updateState {
-            copy(
-                hasSubmitted = true
-            )
-        }
+        updateState { copy(hasSubmitted = true) }
 
-        val cellStatus = wordleGame.submit(boardState.getWordInCurrentRow())
+        val word = boardState.getWordInCurrentRow()
+        val cellStatus = wordleGame.submit(word)
 
         boardState.updateCellStatus(boardState.currentActiveCellRow, cellStatus)
 
-        playRowWaveform(context, count = boardState.columns, intervalMs = 128.times(1.5f).toLong())
+        playRowWaveform(context, count = boardState.columns, intervalMs = (128 * 1.5f).toLong())
 
         viewModelScope.launch {
             delay(256L * (boardState.columns + 1))
-
-            updateState {
-                copy(
-                    hasSubmitted = false
-                )
-            }
+            updateState { copy(hasSubmitted = false) }
         }
     }
+
 
 }

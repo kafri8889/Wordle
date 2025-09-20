@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name" translatable="false">Wordle</string>
+    <string name="ads_banner_id" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="ads_banner_test_id" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+</resources>

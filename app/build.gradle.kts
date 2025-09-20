@@ -76,6 +76,10 @@ dependencies {
     implementation(project(":data"))
     implementation(project(":feature-wordle"))
 
+    // Androidx Core
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
+
     // Compose baseline
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
@@ -94,9 +98,6 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-    // Splash screen
-    implementation(libs.androidx.core.splashscreen)
-
     // Lifecycle extras untuk App
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.savedstate)
@@ -104,6 +105,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.extensions)
     kapt(libs.androidx.lifecycle.common.java8)
 
+    implementation(libs.play.services.ads)
     implementation(libs.timber)
 
     // --- Unit test ---

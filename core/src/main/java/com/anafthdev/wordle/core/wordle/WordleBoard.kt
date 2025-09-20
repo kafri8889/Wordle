@@ -37,7 +37,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -114,7 +116,8 @@ private fun WordleBoardPreview() {
 @Composable
 fun WordleBoard(
     modifier: Modifier = Modifier,
-    state: WordleBoardState = rememberWordleBoardState()
+    state: WordleBoardState = rememberWordleBoardState(),
+    onCellReveal: (WordleCellData) -> Unit = {}
 ) {
 
     FlowRow(
@@ -127,6 +130,7 @@ fun WordleBoard(
             key("${cellData.row}_${cellData.column}") {
                 WordleCell(
                     data = cellData,
+                    onReveal = { onCellReveal(cellData) },
                     onRevealFinished = { row, batchId ->
                         state.onCellRevealAnimationEnd(row, batchId)
                     }
@@ -140,11 +144,12 @@ fun WordleBoard(
 fun WordleCell(
     data: WordleCellData,
     modifier: Modifier = Modifier,
+    onReveal: () -> Unit = {},
     onRevealFinished: (row: Int, batchId: Int) -> Unit = { _, _ -> }
 ) {
 
     // density buat camera distance
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val density = LocalDensity.current
 
     val rotationX = remember { Animatable(0f) }
     // flag untuk ganti warna di tengah flip
@@ -169,16 +174,15 @@ fun WordleCell(
             // tunggu giliran sesuai urutan
             delay(data.revealOrder * staggerPerTileMs)
 
-            // setengah flip: 0 -> 90
+            onReveal()
+
             rotationX.animateTo(
                 90f,
                 animationSpec = tween(flipHalf, easing = FastOutSlowInEasing)
             )
 
-            // ganti ke sisi belakang (warna status final)
             revealed = true
 
-            // balik lagi 90 -> 0 (tapi “sisi belakang” yang terlihat)
             rotationX.animateTo(
                 0f,
                 animationSpec = tween(flipBack, easing = FastOutSlowInEasing)
@@ -191,8 +195,8 @@ fun WordleCell(
         }
     }
 
-    // Nilai kamera (px), makin besar makin “flat”
-    val cameraDistancePx = with(density) { 8_000f } // adjust suka-suka~
+    // camera distance (px), makin besar makin flat
+    val cameraDistancePx = with(density) { 8_000f }
 
     WordleCellCore(
         data = data,
@@ -217,14 +221,15 @@ private fun WordleCellCore(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(56.dp) // fix square
+            .size(CELL_WIDTH, CELL_HEIGHT) // fix square
             .then(modifier)
             .border(border)
             .background(containerColor)
     ) {
         Text(
             text = data.value?.toString() ?: "",
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Black
         )
     }
 }
@@ -233,19 +238,18 @@ private fun WordleCellCore(
 @Composable
 fun targetColors(status: WordleCellStatus): Pair<Color, Color> {
     val border = when (status) {
-        WordleCellStatus.Correct -> Color(0xFF6AAA64) // Wordle green
-        WordleCellStatus.Present -> Color(0xFFC9B458) // Wordle yellow
-        WordleCellStatus.Absent  -> MaterialTheme.colorScheme.outline
-        WordleCellStatus.Active, WordleCellStatus.EmptyOrFilled ->
-            MaterialTheme.colorScheme.outline
+        WordleCellStatus.Correct -> WordleTheme.colorScheme.statusCorrect
+        WordleCellStatus.Present -> WordleTheme.colorScheme.statusPresent
+        WordleCellStatus.Absent  -> WordleTheme.colorScheme.statusAbsent
+        else -> WordleTheme.colorScheme.statusAbsent
     }
     val bg = when (status) {
-        WordleCellStatus.Correct -> Color(0xFF6AAA64)
-        WordleCellStatus.Present -> Color(0xFFC9B458)
-        WordleCellStatus.Absent  -> MaterialTheme.colorScheme.outline
-        WordleCellStatus.Active, WordleCellStatus.EmptyOrFilled ->
-            Color.Transparent
+        WordleCellStatus.Correct -> WordleTheme.colorScheme.statusCorrect
+        WordleCellStatus.Present -> WordleTheme.colorScheme.statusPresent
+        WordleCellStatus.Absent  -> WordleTheme.colorScheme.statusAbsent
+        else -> Color.Transparent
     }
+
     return border to bg
 }
 
@@ -491,3 +495,6 @@ class WordleBoardManager(
     }
 
 }
+
+private val CELL_WIDTH = 40.dp
+private val CELL_HEIGHT = 40.dp

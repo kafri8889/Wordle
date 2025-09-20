@@ -272,4 +272,3 @@ yok
 yuk
 zat
 zen
-zis

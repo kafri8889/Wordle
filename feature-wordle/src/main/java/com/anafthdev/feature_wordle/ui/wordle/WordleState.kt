@@ -1,4 +1,4 @@
-package com.anafthdev.feature_wordle.ui
+package com.anafthdev.feature_wordle.ui.wordle
 
 import android.os.Parcelable
 import androidx.compose.runtime.Immutable

@@ -1,5 +1,7 @@
 package com.anafthdev.wordle.core.wordle
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.mapSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +36,11 @@ import com.anafthdev.wordle.core.R
 import com.anafthdev.wordle.core.theme.WordleTheme
 import com.anafthdev.wordle.core.wordle.WordleKeyboardDefaults.KEY_MIN_HEIGHT
 import com.anafthdev.wordle.core.wordle.WordleKeyboardDefaults.KEY_MIN_WIDTH
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Serializer
+import kotlinx.serialization.json.Json
 
 @Composable
 @Preview
@@ -46,7 +59,8 @@ private fun WordleKeyboardKeyPreview() {
 private fun WordleKeyboardRowPreview() {
     WordleTheme {
         WordleKeyboardRow(
-            keys = WordleKeyboardKey.firstRow
+            keys = WordleKeyboardKey.firstRow,
+            state = rememberWordleKeyboardState()
         )
     }
 }
@@ -64,6 +78,7 @@ private fun WordleKeyboardPreview() {
 @Composable
 fun WordleKeyboard(
     modifier: Modifier = Modifier,
+    state: WordleKeyboardState = rememberWordleKeyboardState(),
     keySize: DpSize = DpSize(KEY_MIN_WIDTH, KEY_MIN_HEIGHT),
     onKeyClick: (WordleKeyboardKey) -> Unit = {}
 ) {
@@ -75,12 +90,14 @@ fun WordleKeyboard(
         WordleKeyboardRow(
             keys = WordleKeyboardKey.firstRow,
             keySize = keySize,
+            state = state,
             onKeyClick = onKeyClick
         )
 
         WordleKeyboardRow(
             keys = WordleKeyboardKey.middleRow,
             keySize = keySize,
+            state = state,
             onKeyClick = onKeyClick
         )
 
@@ -88,6 +105,7 @@ fun WordleKeyboard(
             lastRow = true,
             keys = WordleKeyboardKey.lastRow,
             keySize = keySize,
+            state = state,
             onKeyClick = onKeyClick
         )
     }
@@ -96,11 +114,13 @@ fun WordleKeyboard(
 @Composable
 private fun WordleKeyboardRow(
     keys: List<WordleKeyboardKey>,
+    state: WordleKeyboardState,
     modifier: Modifier = Modifier,
     lastRow: Boolean = false,
     keySize: DpSize = DpSize(KEY_MIN_WIDTH, KEY_MIN_HEIGHT),
     onKeyClick: (WordleKeyboardKey) -> Unit = {}
 ) {
+
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -118,6 +138,7 @@ private fun WordleKeyboardRow(
             WordleKeyboardKey(
                 key = key,
                 keySize = keySize,
+                containerColor = keyboardKeyColor(state[key] ?: WordleCellStatus.EmptyOrFilled),
                 onClick = {
                     onKeyClick(key)
                 }
@@ -176,6 +197,9 @@ private fun WordleKeyboardKey(
     contentColor: Color = MaterialTheme.colorScheme.contentColorFor(containerColor),
     onClick: () -> Unit = {}
 ) {
+
+    val containerColor by animateColorAsState(containerColor, tween(256))
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -191,6 +215,79 @@ private fun WordleKeyboardKey(
             color = contentColor
         )
     }
+}
+
+@Composable
+fun keyboardKeyColor(
+    status: WordleCellStatus
+): Color {
+    return when (status) {
+        WordleCellStatus.Present -> WordleTheme.colorScheme.statusPresent
+        WordleCellStatus.Correct -> WordleTheme.colorScheme.statusCorrect
+        WordleCellStatus.Absent -> WordleTheme.colorScheme.statusAbsent
+        else -> MaterialTheme.colorScheme.surfaceContainer
+    }
+}
+
+@Composable
+fun rememberWordleKeyboardState(): WordleKeyboardState {
+    return rememberSaveable(saver = WordleKeyboardState.SAVER) {
+        WordleKeyboardState()
+    }
+}
+
+@Stable
+class WordleKeyboardState {
+
+    private val statuses = mutableStateMapOf<WordleKeyboardKey, WordleCellStatus>()
+
+    init {
+        for (key in WordleKeyboardKey.entries) {
+            statuses[key] = WordleCellStatus.EmptyOrFilled
+        }
+    }
+
+    operator fun set(key: WordleKeyboardKey, status: WordleCellStatus) {
+        statuses[key] = status
+    }
+
+    operator fun get(key: WordleKeyboardKey): WordleCellStatus? {
+        return statuses[key]
+    }
+
+    private fun rank(s: WordleCellStatus) = when (s) {
+        WordleCellStatus.Correct -> 3
+        WordleCellStatus.Present -> 2
+        WordleCellStatus.Absent -> 1
+        else -> 0
+    }
+
+    fun mergeStatus(
+        old: WordleCellStatus,
+        new: WordleCellStatus
+    ): WordleCellStatus {
+        return if (rank(new) > rank(old)) new else old
+    }
+
+    companion object {
+
+        val SAVER = mapSaver(
+            save = { st ->
+                // Map<String, Int> (ordinal) → aman disimpan
+                st.statuses.mapKeys { it.key.name }.mapValues { it.value.ordinal }
+            },
+            restore = { saved ->
+                WordleKeyboardState().apply {
+                    saved.forEach { (k, anyOrdinal) ->
+                        val ord = (anyOrdinal as Number).toInt()
+                        statuses[WordleKeyboardKey.valueOf(k)] = WordleCellStatus.entries[ord]
+                    }
+                }
+            }
+        )
+
+    }
+
 }
 
 object WordleKeyboardDefaults {
@@ -237,6 +334,11 @@ enum class WordleKeyboardKey {
         }
 
     companion object {
+
+        fun fromChar(char: Char): WordleKeyboardKey? {
+            return entries.find { it.char == char }
+        }
+
         val firstRow: List<WordleKeyboardKey> = listOf(
             Q, W, E, R, T, Y, U, I, O, P
         )
