@@ -2,4 +2,12 @@
     <string name="app_name" translatable="false">Wordle</string>
     <string name="ads_banner_id" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
     <string name="ads_banner_test_id" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="power_up_title_reveal_letter">Reveal Letter</string>
+    <string name="power_up_title_highlight_letter">Highlight Letter</string>
+    <string name="power_up_title_extra_row">Extra Row</string>
+    <string name="power_up_title_time_freeze">Time Freeze</string>
+    <string name="power_up_desc_reveal_letter">Reveal 1 random letter in the correct position.</string>
+    <string name="power_up_desc_highlight_letter">Highlight 1 letter that is guaranteed to be in the word.</string>
+    <string name="power_up_desc_extra_row">Gain 1 extra guess row.</string>
+    <string name="power_up_desc_time_freeze">Freeze the timer for %1$s seconds.</string>
 </resources>

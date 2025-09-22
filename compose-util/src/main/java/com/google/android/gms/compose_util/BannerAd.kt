@@ -18,16 +18,16 @@ package com.google.android.gms.compose_util
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.google.android.gms.ads.AdView
@@ -47,7 +47,9 @@ fun BannerAd(
   // Ad load does not work in preview mode because it requires a network connection.
   if (LocalInspectionMode.current) {
     Box(
-      modifier = modifier
+      modifier = Modifier
+        .heightIn(48.dp)
+        .then(modifier)
         .background(previewContainerColor)
     ) {
       Text(

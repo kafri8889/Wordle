@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_up_title_reveal_letter">Buka Huruf</string>
+    <string name="power_up_title_highlight_letter">Sorot Huruf</string>
+    <string name="power_up_title_extra_row">Baris Tambahan</string>
+    <string name="power_up_title_time_freeze">Bekukan Waktu</string>
+    <string name="power_up_desc_reveal_letter">Ungkap 1 huruf acak pada posisi yang tepat.</string>
+    <string name="power_up_desc_highlight_letter">Tunjukkan 1 huruf yang pasti ada di kata.</string>
+    <string name="power_up_desc_extra_row">Tambah 1 kesempatan menebak (1 baris ekstra).</string>
+    <string name="power_up_desc_time_freeze">Hentikan timer selama %1$s detik.</string>
+</resources>

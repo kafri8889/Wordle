@@ -1,5 +1,6 @@
 package com.anafthdev.feature_wordle.ui.wordle
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,7 +39,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.wordle.core.BuildConfig
 import com.anafthdev.wordle.core.R
 import com.anafthdev.wordle.core.data.Destination
-import com.anafthdev.wordle.core.extension.toast
 import com.anafthdev.wordle.core.theme.WordleTheme
 import com.anafthdev.wordle.core.wordle.WordleBoard
 import com.anafthdev.wordle.core.wordle.WordleBoardState
@@ -48,6 +48,7 @@ import com.anafthdev.wordle.core.wordle.WordleKeyboard
 import com.anafthdev.wordle.core.wordle.WordleKeyboardDefaults
 import com.anafthdev.wordle.core.wordle.WordleKeyboardKey
 import com.anafthdev.wordle.core.wordle.WordleKeyboardState
+import com.anafthdev.wordle.core.wordle.WordlePowerUp
 import com.anafthdev.wordle.core.wordle.rememberWordleBoardState
 import com.anafthdev.wordle.core.wordle.rememberWordleKeyboardState
 import com.google.android.gms.ads.AdRequest
@@ -57,8 +58,9 @@ import com.google.android.gms.compose_util.BannerAd
 
 @Composable
 @Preview(
-    showSystemUi = false, device = "spec:width=540px,height=960px,dpi=240",
-    showBackground = true
+    showSystemUi = false, device = "spec:width=360dp,height=640dp,dpi=240",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL
 )
 private fun WordSearchScreenPreview() {
 
@@ -151,7 +153,6 @@ private fun WordSearchScreenContent(
 
     Scaffold(
         modifier = modifier,
-//        contentWindowInsets = ,
         topBar = {
             TopAppBar(
                 title = {},
@@ -191,6 +192,11 @@ private fun WordSearchScreenContent(
                             }
                         }
                     },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                )
+
+                WordlePowerUp(
                     modifier = Modifier
                         .fillMaxWidth()
                 )
@@ -235,12 +241,13 @@ private fun WordSearchScreenContent(
 
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .align(Alignment.BottomCenter)
                     .zIndex(1f)
             ) {
                 BannerAd(
-                    adView
+                    adView = adView,
+                    modifier = Modifier
+                        .fillMaxWidth()
                 )
             }
         }
